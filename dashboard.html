@@ -17,6 +17,8 @@
     --role-master-bg:#fdeadd; --role-master-fg:#b5590a;
     --shadow-card:0 3px 10px rgba(20,30,50,.07);
     --shadow-modal:0 10px 40px rgba(20,30,50,.22);
+    --red-glow:rgba(216,67,67,.5); --orange-glow:rgba(224,138,30,.4); --green-glow:rgba(30,158,90,.35);
+    --track:#eceff3;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
@@ -30,6 +32,8 @@
       --role-master-bg:#3a2b14; --role-master-fg:#f0a63e;
       --shadow-card:0 3px 12px rgba(0,0,0,.35);
       --shadow-modal:0 10px 40px rgba(0,0,0,.55);
+      --red-glow:rgba(240,113,106,.55); --orange-glow:rgba(240,166,62,.45); --green-glow:rgba(62,203,133,.4);
+      --track:#2a3040;
     }
   }
   :root[data-theme="dark"]{
@@ -43,6 +47,8 @@
     --role-master-bg:#3a2b14; --role-master-fg:#f0a63e;
     --shadow-card:0 3px 12px rgba(0,0,0,.35);
     --shadow-modal:0 10px 40px rgba(0,0,0,.55);
+    --red-glow:rgba(240,113,106,.55); --orange-glow:rgba(240,166,62,.45); --green-glow:rgba(62,203,133,.4);
+    --track:#2a3040;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -100,11 +106,62 @@
   .chip{border:1px solid var(--border); background:var(--card); border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:600; color:var(--muted);}
   .chip.active{background:var(--primary-bg); border-color:var(--primary); color:var(--primary-dark);}
 
-  .badge{display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:2px 9px; font-size:11.5px; font-weight:700;}
-  .badge.green{background:var(--green-bg); color:var(--green);}
-  .badge.orange{background:var(--orange-bg); color:var(--orange);}
-  .badge.red{background:var(--red-bg); color:var(--red);}
-  .badge.dot::before{content:''; width:6px; height:6px; border-radius:50%; background:currentColor; display:inline-block;}
+
+  /* ---------- RAG ring gauge ---------- */
+  .rag-wrap{display:inline-flex; align-items:center; gap:10px;}
+  .rag-ring{display:block; border-radius:50%;}
+  .rag-ring .track{fill:none; stroke:var(--track);}
+  .rag-ring .arc{fill:none; stroke-linecap:round; transform-origin:center; transform:rotate(-90deg);}
+  .rag-ring .icon{font-weight:800; text-anchor:middle; dominant-baseline:central;}
+  .rag-ring.green .arc{stroke:var(--green);} .rag-ring.green .icon{fill:var(--green);}
+  .rag-ring.orange .arc{stroke:var(--orange);} .rag-ring.orange .icon{fill:var(--orange);}
+  .rag-ring.red .arc{stroke:var(--red);} .rag-ring.red .icon{fill:var(--red);}
+  .rag-text{display:flex; flex-direction:column; gap:1px;}
+  .rag-text .lbl{font-weight:800; font-size:13px;}
+  .rag-text.green .lbl{color:var(--green);}
+  .rag-text.orange .lbl{color:var(--orange);}
+  .rag-text.red .lbl{color:var(--red);}
+  .rag-text .sub{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums;}
+  @media (prefers-reduced-motion: no-preference){
+    .rag-ring.red.pulse{animation:ragPulse 1.8s ease-in-out infinite;}
+  }
+  @keyframes ragPulse{
+    0%,100%{ filter:drop-shadow(0 0 0 var(--red-glow)); }
+    50%{ filter:drop-shadow(0 0 5px var(--red-glow)); }
+  }
+
+  /* ---------- status donut summary ---------- */
+  .status-panel{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px 22px; margin-bottom:20px; display:flex; align-items:center; gap:28px; flex-wrap:wrap;}
+  .status-donut{flex-shrink:0;}
+  .status-donut .seg{fill:none; transform-origin:center; transform:rotate(-90deg);}
+  .status-donut .center-num{font-size:26px; font-weight:800; text-anchor:middle; dominant-baseline:central; fill:var(--text); font-variant-numeric:tabular-nums;}
+  .status-donut .center-lbl{font-size:10.5px; text-anchor:middle; fill:var(--muted); font-weight:700;}
+  .status-legend{display:flex; gap:10px; flex-wrap:wrap; flex:1;}
+  .legend-row{
+    display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:10px; border:1px solid var(--border);
+    background:var(--surface-2); min-width:130px; cursor:pointer; transition:transform .12s, box-shadow .12s;
+  }
+  .legend-row:hover{transform:translateY(-1px); box-shadow:var(--shadow-card);}
+  .legend-row.active{border-color:currentColor; box-shadow:0 0 0 2px currentColor inset;}
+  .legend-row.green{color:var(--green);}
+  .legend-row.orange{color:var(--orange);}
+  .legend-row.red{color:var(--red);}
+  .legend-row .sw{width:12px; height:12px; border-radius:4px; background:currentColor; flex-shrink:0;}
+  .legend-row .cnt{font-size:20px; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums;}
+  .legend-row .txt{display:flex; flex-direction:column;}
+  .legend-row .txt .name{font-size:12px; font-weight:700; color:currentColor;}
+  .legend-row .txt .pct{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums;}
+
+  /* ---------- department status compare bars ---------- */
+  .deptstat-list{display:flex; flex-direction:column; gap:8px; margin-bottom:20px;}
+  .deptstat-row{display:grid; grid-template-columns:110px 1fr 96px; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:9px 14px;}
+  .deptstat-row .dn{font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .stackbar{display:flex; height:14px; border-radius:7px; overflow:hidden; background:var(--track);}
+  .stackbar .seg{height:100%; transition:width .3s;}
+  .stackbar .seg.green{background:var(--green);}
+  .stackbar .seg.orange{background:var(--orange);}
+  .stackbar .seg.red{background:var(--red);}
+  .deptstat-row .tot{font-size:11.5px; color:var(--muted); text-align:right; font-variant-numeric:tabular-nums;}
 
   .role-badge{font-size:10.5px; font-weight:700; border-radius:5px; padding:1px 6px; background:var(--surface-2); color:var(--muted);}
   .role-badge.MASTER{background:var(--role-master-bg); color:var(--role-master-fg);}
@@ -123,6 +180,7 @@
   .proj-card.red{border-left-color:var(--red);}
   .proj-card .dept{font-size:11.5px; color:var(--muted); font-weight:700; margin-bottom:4px;}
   .proj-card .name{font-size:15px; font-weight:800; margin-bottom:8px; color:var(--text);}
+  .proj-card .rag-wrap{margin:2px 0 10px;}
   .proj-card .meta{font-size:12px; color:var(--muted); display:flex; justify-content:space-between; margin-top:8px; font-variant-numeric:tabular-nums;}
   .empty{color:var(--muted); font-size:13px; padding:30px; text-align:center; border:1px dashed var(--border); border-radius:10px; background:var(--card);}
 
@@ -316,6 +374,63 @@
     if (d >= 1) return 'ORANGE';
     return 'GREEN';
   }
+  var RAG_ICON = { GREEN:'✓', ORANGE:'!', RED:'✕' };
+
+  /* =====================================================================
+     RAG 링 게이지 / 도넛 / 부서비교 막대 SVG
+  ===================================================================== */
+  function ragRing(rag, delayMonths, size, opts){
+    opts = opts || {};
+    var r = (size/2) - (size>=48 ? 5 : 3.5);
+    var c = 2*Math.PI*r;
+    var pct = Math.max(0, Math.min(1, delayMonths/3));
+    if (rag==='GREEN' && pct===0) pct = 0.06; // 항상 소량의 진행 표시로 "정상" 상태도 시각적으로 존재감 표시
+    var dash = c*pct;
+    var pulse = (rag==='RED' && !opts.noPulse) ? ' pulse' : '';
+    var strokeW = size>=48 ? 5 : 4;
+    return (
+      '<svg class="rag-ring '+rag.toLowerCase()+pulse+'" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">' +
+        '<circle class="track" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" stroke-width="'+strokeW+'"></circle>' +
+        '<circle class="arc" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" stroke-width="'+strokeW+'" stroke-dasharray="'+dash+' '+(c-dash)+'"></circle>' +
+        '<text class="icon" x="'+size/2+'" y="'+size/2+'" font-size="'+(size*0.4)+'">'+RAG_ICON[rag]+'</text>' +
+      '</svg>'
+    );
+  }
+  function ragStatusHtml(project, size, showText){
+    var rag = ragOf(project);
+    var delay = monthDelay(project.originalEndDate, project.currentEndDate);
+    var sub = delay>0 ? delay+'개월 지연' : '정상 진행';
+    return (
+      '<span class="rag-wrap">' + ragRing(rag, delay, size) +
+        (showText ? '<span class="rag-text '+rag.toLowerCase()+'"><span class="lbl">'+RAG_LABEL[rag]+'</span><span class="sub">'+sub+'</span></span>' : '') +
+      '</span>'
+    );
+  }
+  function statusDonutSvg(counts, size){
+    var total = counts.RED + counts.ORANGE + counts.GREEN;
+    var r = size/2 - 12, c = 2*Math.PI*r;
+    var order = [['RED','red'],['ORANGE','orange'],['GREEN','green']];
+    var offset = 0, segs = '';
+    order.forEach(function(pair){
+      var n = counts[pair[0]];
+      if (!n || !total){ return; }
+      var len = (n/total)*c;
+      segs += '<circle class="seg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" stroke="var(--'+pair[1]+')" stroke-width="16" ' +
+        'stroke-dasharray="'+len+' '+(c-len)+'" stroke-dashoffset="'+(-offset)+'"></circle>';
+      offset += len;
+    });
+    if (!total){
+      segs = '<circle class="seg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" stroke="var(--track)" stroke-width="16"></circle>';
+    }
+    return (
+      '<svg class="status-donut" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">' +
+        '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--track)" stroke-width="16"></circle>' +
+        segs +
+        '<text class="center-num" x="'+size/2+'" y="'+(size/2-6)+'">'+total+'</text>' +
+        '<text class="center-lbl" x="'+size/2+'" y="'+(size/2+14)+'">전체 프로젝트</text>' +
+      '</svg>'
+    );
+  }
 
   /* =====================================================================
      초기 시드 데이터
@@ -371,10 +486,8 @@
   ===================================================================== */
   var STORAGE_KEY = 'kepco_ai_dashboard_v1';
   function loadState(){
-    try{
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-    }catch(e){ /* fall through to seed */ }
+    // Always start from a fresh seed shape (route/modal/filters aren't persisted);
+    // loadPersistedOnly() below overlays the saved departments/users/projects/tasks.
     return {
       departments: seedDepartments(),
       users: seedUsers(),
@@ -384,6 +497,7 @@
       route: { name:'dashboard' },
       prevRoute: { name:'dashboard' },
       dashDeptFilter: 'ALL',
+      dashStatusFilter: 'ALL',
       modal: null
     };
   }
@@ -502,9 +616,11 @@
   /* ---------------- Dashboard ---------------- */
   function renderDashboard(u){
     var included = state.projects.filter(function(p){ return p.includeInDashboard; });
-    var filtered = state.dashDeptFilter==='ALL' ? included : included.filter(function(p){ return p.deptId===state.dashDeptFilter; });
     var counts = { total: included.length, RED:0, ORANGE:0, GREEN:0 };
     included.forEach(function(p){ counts[ragOf(p)]++; });
+
+    var byDeptFilter = state.dashDeptFilter==='ALL' ? included : included.filter(function(p){ return p.deptId===state.dashDeptFilter; });
+    var filtered = state.dashStatusFilter==='ALL' ? byDeptFilter : byDeptFilter.filter(function(p){ return ragOf(p)===state.dashStatusFilter; });
 
     var chips = ['<button class="chip'+(state.dashDeptFilter==='ALL'?' active':'')+'" data-act="dash-filter" data-dept="ALL">전체</button>']
       .concat(state.departments.map(function(d){
@@ -512,28 +628,61 @@
       })).join('');
 
     var cards = filtered.length ? '<div class="proj-grid">' + filtered.map(renderProjectCard).join('') + '</div>'
-      : '<div class="empty">대시보드에 반영된 프로젝트가 없습니다. 부서 탭에서 프로젝트를 등록하고 "대시보드 반영"을 체크해주세요.</div>';
+      : '<div class="empty">'+(included.length ? '선택한 조건에 해당하는 프로젝트가 없습니다.' : '대시보드에 반영된 프로젝트가 없습니다. 부서 탭에서 프로젝트를 등록하고 "대시보드 반영"을 체크해주세요.')+'</div>';
+
+    function legendRow(status, label){
+      var n = counts[status];
+      var pct = counts.total ? Math.round(n/counts.total*100) : 0;
+      var active = state.dashStatusFilter===status;
+      return (
+        '<div class="legend-row '+status.toLowerCase()+(active?' active':'')+'" data-act="dash-status-filter" data-status="'+status+'">' +
+          '<span class="sw"></span>' +
+          '<div class="txt"><span class="name">'+label+'</span><span class="pct">'+pct+'%</span></div>' +
+          '<span class="cnt">'+n+'</span>' +
+        '</div>'
+      );
+    }
 
     return (
-      '<div class="kpi-row">' +
-        '<div class="kpi-card"><div class="num">'+counts.total+'</div><div class="lbl">전체 프로젝트</div></div>' +
-        '<div class="kpi-card red"><div class="num">'+counts.RED+'</div><div class="lbl">위험 (RED)</div></div>' +
-        '<div class="kpi-card orange"><div class="num">'+counts.ORANGE+'</div><div class="lbl">주의 (ORANGE)</div></div>' +
-        '<div class="kpi-card green"><div class="num">'+counts.GREEN+'</div><div class="lbl">정상 (GREEN)</div></div>' +
+      '<div class="status-panel">' +
+        statusDonutSvg(counts, 148) +
+        '<div class="status-legend">' +
+          legendRow('RED','위험 (RED)') + legendRow('ORANGE','주의 (ORANGE)') + legendRow('GREEN','정상 (GREEN)') +
+        '</div>' +
       '</div>' +
+      renderDeptStatusList(included) +
       '<div class="chipbar">' + chips + '</div>' +
       cards
     );
   }
 
+  function renderDeptStatusList(included){
+    var rows = state.departments.map(function(d){
+      var ps = included.filter(function(p){ return p.deptId===d.id; });
+      if (!ps.length) return '';
+      var c = { RED:0, ORANGE:0, GREEN:0 };
+      ps.forEach(function(p){ c[ragOf(p)]++; });
+      var segs = ['RED','ORANGE','GREEN'].map(function(k){
+        return c[k] ? '<div class="seg '+k.toLowerCase()+'" style="width:'+(c[k]/ps.length*100)+'%" title="'+RAG_LABEL[k]+' '+c[k]+'건"></div>' : '';
+      }).join('');
+      return (
+        '<div class="deptstat-row">' +
+          '<div class="dn">'+esc(d.name)+'</div>' +
+          '<div class="stackbar">'+segs+'</div>' +
+          '<div class="tot">'+ps.length+'건 · 위험 '+c.RED+'</div>' +
+        '</div>'
+      );
+    }).join('');
+    return rows ? '<div class="deptstat-list">'+rows+'</div>' : '';
+  }
+
   function renderProjectCard(p){
     var rag = ragOf(p);
-    var delay = monthDelay(p.originalEndDate, p.currentEndDate);
     return (
       '<div class="proj-card '+rag.toLowerCase()+'" data-act="open-detail" data-id="'+p.id+'">' +
         '<div class="dept">'+esc(deptProjectLabel(p))+'</div>' +
         '<div class="name">'+esc(p.name)+'</div>' +
-        '<span class="badge dot '+rag.toLowerCase()+'">'+RAG_LABEL[rag]+(delay>0?' · '+delay+'개월 지연':'')+'</span>' +
+        ragStatusHtml(p, 40, true) +
         '<div class="meta"><span>담당자: '+esc(p.owner)+'</span><span>완료예정 '+fmtDate(p.currentEndDate)+'</span></div>' +
       '</div>'
     );
@@ -556,7 +705,7 @@
           '<td>'+esc(p.owner)+'</td>' +
           '<td>'+fmtDate(p.originalEndDate)+'</td>' +
           '<td>'+fmtDate(p.currentEndDate)+'</td>' +
-          '<td><span class="badge dot '+rag.toLowerCase()+'">'+RAG_LABEL[rag]+'</span></td>' +
+          '<td>'+ragStatusHtml(p, 28, false)+' <span class="rag-text '+rag.toLowerCase()+'" style="display:inline;font-size:12.5px;">'+RAG_LABEL[rag]+'</span></td>' +
           '<td onclick="event.stopPropagation()"><input type="checkbox" data-act="toggle-include" data-id="'+p.id+'" '+(p.includeInDashboard?'checked':'')+(editable?'':' disabled')+'></td>' +
           '<td onclick="event.stopPropagation()">' +
             (editable ? (
@@ -617,7 +766,6 @@
     var p = projectById(projectId);
     if (!p) return '<div class="empty">프로젝트를 찾을 수 없습니다.</div>';
     var editable = canEditDept(u, p.deptId);
-    var rag = ragOf(p);
     var tasks = tasksOfProject(projectId);
 
     var visWeeks;
@@ -641,7 +789,7 @@
             '<div class="dept">'+esc(deptProjectLabel(p))+'</div>' +
             '<div class="name">'+esc(p.name)+'</div>' +
           '</div>' +
-          '<span class="badge dot '+rag.toLowerCase()+'" style="font-size:13px;padding:5px 12px;">'+RAG_LABEL[rag]+'</span>' +
+          ragStatusHtml(p, 56, true) +
         '</div>' +
         '<div class="kv-row">' +
           '<div class="kv"><div class="k">담당자</div><div class="v">'+esc(p.owner)+'</div></div>' +
@@ -946,6 +1094,11 @@
     }
     if (act==='nav-userManage'){ state.route = { name:'userManage' }; save(); render(); return; }
     if (act==='dash-filter'){ state.dashDeptFilter = el.dataset.dept; save(); render(); return; }
+    if (act==='dash-status-filter'){
+      var st = el.dataset.status;
+      state.dashStatusFilter = (state.dashStatusFilter===st) ? 'ALL' : st;
+      save(); render(); return;
+    }
     if (act==='open-detail'){
       state.prevRoute = state.route;
       state.route = { name:'projectDetail', projectId: el.dataset.id };
